@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPC - موقع شخصي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* المتغيرات والألوان */
+        :root {
+            --primary-color: #e50914;
+            --secondary-color: #00a8ff;
+            --accent-color: #ff00ff;
+            --dark-bg: #141414;
+            --card-bg: #181818;
+            --text-color: #ffffff;
+            --hover-color: #ff2d39;
+            --transition: all 0.3s ease;
+            --gradient: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            --neon-glow: 0 0 5px #fff, 0 0 10px #fff, 0 0 15px var(--primary-color), 0 0 20px var(--primary-color);
+        }
+
+        /* التنسيقات العامة */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #141414 0%, #1a1a1a 100%);
+        }
+
+        /* الشريط العلوي */
+        header {
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, transparent 100%);
+            transition: var(--transition);
+        }
+
+        header.scrolled {
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-shadow: var(--neon-glow);
+            animation: blink 3s infinite alternate;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; text-shadow: 0 0 10px #fff, 0 0 20px #fff, 0 0 30px var(--primary-color), 0 0 40px var(--primary-color); }
+        }
+
+        /* الصفحة الرئيسية */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 5%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 10%, var(--dark-bg) 90%);
+            z-index: -1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            z-index: 2;
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid var(--primary-color);
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: .15em;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--primary-color) }
+        }
+
+        .hero p {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: #ccc;
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+            animation-delay: 3.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* تأثيرات الخلفية الديناميكية */
+        .dynamic-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+            }
+            100% {
+                transform: translateY(-1000px) translateX(500px) rotate(720deg);
+            }
+        }
+
+        /* شخصية NPC */
+        .npc-character {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 25px rgba(229, 9, 20, 0.5);
+            z-index: 999;
+            animation: bounce 2s infinite alternate, moveSideways 8s infinite alternate;
+            transition: var(--transition);
+        }
+
+        .npc-character:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(229, 9, 20, 0.7);
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+        @keyframes moveSideways {
+            0% { right: 30px; }
+            100% { right: 50px; }
+        }
+
+        .npc-message {
+            position: absolute;
+            bottom: 100px;
+            right: 0;
+            background: var(--card-bg);
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transition: var(--transition);
+            width: 200px;
+            text-align: center;
+        }
+
+        .npc-message.show {
+            opacity: 1;
+            bottom: 110px;
+        }
+
+        /* قسم التواصل */
+        .social-section {
+            padding: 5rem 5%;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-color);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--primary-color);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.3s ease;
+        }
+
+        .section-title:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 1.8rem;
+            text-decoration: none;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            color: white;
+        }
+
+        .social-btn:hover::before {
+            opacity: 1;
+        }
+
+        /* قسم المشاريع */
+        .projects-section {
+            padding: 5rem 5%;
+            text-align: center;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+
+        .project-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .project-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-color);
+        }
+
+        .project-description {
+            color: #ccc;
+            margin-bottom: 1.5rem;
+        }
+
+        /* مولد كلمات المرور */
+        .password-display {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .password-field {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: var(--transition);
+        }
+
+        .password-field:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .copy-btn {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .password-options {
+            margin-bottom: 1.5rem;
+        }
+
+        .option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .option label {
+            font-size: 1.1rem;
+        }
+
+        .option input[type="number"] {
+            width: 60px;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            color: var(--text-color);
+            text-align: center;
+        }
+
+        .option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary-color);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(229, 9, 20, 0.5);
+        }
+
+        /* الآلة الحاسبة */
+        .calculator {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .calculator-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: right;
+            font-size: 1.5rem;
+            min-height: 60px;
+            overflow: hidden;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .calc-btn {
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calc-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .calc-btn.operator {
+            background: var(--primary-color);
+        }
+
+        .calc-btn.equals {
+            background: var(--secondary-color);
+        }
+
+        /* مولّد الاقتباسات */
+        .quote-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .quote-text {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            font-style: italic;
+            color: var(--primary-color);
+        }
+
+        .new-quote-btn {
+            padding: 1rem 2rem;
+            background: var(--gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(229, 9, 20, 0.3);
+            margin-top: 1.5rem;
+        }
+
+        .new-quote-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(229, 9, 20, 0.5);
+        }
+
+        /* تأثيرات الظهور عند التمرير */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* التكيف مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .typewriter {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.2rem;
+            }
+            
+            .social-buttons {
+                gap: 1rem;
+            }
+            
+            .social-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .npc-character {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط العلوي -->
+    <header>
+        <div class="logo">NPC</div>
+    </header>
+
+    <!-- شخصية NPC -->
+    <div class="npc-character" id="npcCharacter">
+        NPC
+        <div class="npc-message" id="npcMessage"></div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <section class="hero">
+        <div class="dynamic-bg" id="dynamicBg"></div>
+        <div class="hero-content">
+            <h1 class="typewriter" id="typewriter">ها أنا NPC</h1>
+            <p id="introText">I am a new programming learner</p>
+        </div>
+    </section>
+
+    <!-- قسم التواصل -->
+    <section class="social-section">
+        <h2 class="section-title fade-in">تواصل معي</h2>
+        <div class="social-buttons">
+            <a href="https://www.instagram.com/npc_.404?igsh=MXVheWl6b3ppdnVpaQ==" class="social-btn fade-in" target="_blank">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://t.me/npc1e" class="social-btn fade-in" target="_blank">
+                <i class="fab fa-telegram"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- قسم المشاريع -->
+    <section class="projects-section">
+        <h2 class="section-title fade-in">مشاريعي</h2>
+        <div class="projects-grid">
+            <!-- مولد كلمات المرور -->
+            <div class="project-card fade-in">
+                <div class="project-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="project-title">مولّد كلمات المرور</h3>
+                <p class="project-description">أداة لتوليد كلمات مرور قوية وعشوائية بأمان</p>
+                
+                <div class="password-display">
+                    <input type="text" class="password-field" id="passwordField" readonly>
+                    <button class="copy-btn" id="copyBtn">
+                        <i class="far fa-copy"></i>
+                    </button>
+                </div>
+                
+                <div class="password-options">
+                    <div class="option">
+                        <label for="passwordLength">طول كلمة المرور:</label>
+                        <input type="number" id="passwordLength" min="8" max="32" value="12">
+                    </div>
+                    
+                    <div class="option">
+                        <label for="uppercase">أحرف كبيرة (A-Z)</label>
+                        <input type="checkbox" id="uppercase" checked>
+                    </div>
+                    
+                    <div class="option">
+                        <label for="lowercase">أحرف صغيرة (a-z)</label>
+                        <input type="checkbox" id="lowercase" checked>
+                    </div>
+                    
+                    <div class="option">
+                        <label for="numbers">أرقام (0-9)</label>
+                        <input type="checkbox" id="numbers" checked>
+                    </div>
+                    
+                    <div class="option">
+                        <label for="symbols">رموز خاصة (!@#$%)</label>
+                        <input type="checkbox" id="symbols" checked>
+                    </div>
+                </div>
+                
+                <button class="generate-btn" id="generateBtn">توليد كلمة مرور</button>
+            </div>
+
+            <!-- الآلة الحاسبة -->
+            <div class="project-card fade-in">
+                <div class="project-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3 class="project-title">آلة حاسبة</h3>
+                <p class="project-description">آلة حاسبة بسيطة لإجراء العمليات الحسابية الأساسية</p>
+                
+                <div class="calculator">
+                    <div class="calculator-display" id="calcDisplay">0</div>
+                    <div class="calculator-buttons">
+                        <button class="calc-btn" onclick="appendToDisplay('7')">7</button>
+                        <button class="calc-btn" onclick="appendToDisplay('8')">8</button>
+                        <button class="calc-btn" onclick="appendToDisplay('9')">9</button>
+                        <button class="calc-btn operator" onclick="appendToDisplay('/')">/</button>
+                        <button class="calc-btn" onclick="appendToDisplay('4')">4</button>
+                        <button class="calc-btn" onclick="appendToDisplay('5')">5</button>
+                        <button class="calc-btn" onclick="appendToDisplay('6')">6</button>
+                        <button class="calc-btn operator" onclick="appendToDisplay('*')">×</button>
+                        <button class="calc-btn" onclick="appendToDisplay('1')">1</button>
+                        <button class="calc-btn" onclick="appendToDisplay('2')">2</button>
+                        <button class="calc-btn" onclick="appendToDisplay('3')">3</button>
+                        <button class="calc-btn operator" onclick="appendToDisplay('-')">-</button>
+                        <button class="calc-btn" onclick="appendToDisplay('0')">0</button>
+                        <button class="calc-btn" onclick="appendToDisplay('.')">.</button>
+                        <button class="calc-btn equals" onclick="calculate()">=</button>
+                        <button class="calc-btn operator" onclick="appendToDisplay('+')">+</button>
+                        <button class="calc-btn operator" onclick="clearDisplay()" style="grid-column: span 4;">C</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مولّد الاقتباسات -->
+            <div class="project-card fade-in">
+                <div class="project-icon">
+                    <i class="fas fa-quote-left"></i>
+                </div>
+                <h3 class="project-title">مولّد الاقتباسات</h3>
+                <p class="project-description">احصل على اقتباسات ملهمة وعشوائية مع كل نقرة</p>
+                
+                <div class="quote-container">
+                    <p class="quote-text" id="quoteText">اضغط على الزر لرؤية أول اقتباس</p>
+                    <p class="quote-author" id="quoteAuthor"></p>
+                    <button class="new-quote-btn" id="newQuote">اقتباس جديد</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // إنشاء الجسيمات المتحركة للخلفية
+        function createParticles() {
+            const container = document.getElementById('dynamicBg');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.random() * 20 + 5;
+                const posX = Math.random() * 100;
+                const posY = Math.random() * 100;
+                const delay = Math.random() * 15;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}vw`;
+                particle.style.top = `${posY}vh`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+        
+        // تأثير التمرير للشريط العلوي
+        function handleHeaderScroll() {
+            const header = document.querySelector('header');
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        }
+        
+        // تأثير الظهور عند التمرير
+        function handleScrollAnimation() {
+            const elements = document.querySelectorAll('.fade-in');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+        
+        // تأثيرات الكتابة للترحيب
+        function initTypewriter() {
+            const typewriter = document.getElementById('typewriter');
+            const introText = document.getElementById('introText');
+            
+            // إعادة تعيين النص للبدء من الصفر
+            typewriter.textContent = "";
+            typewriter.style.width = "0";
+            
+            setTimeout(() => {
+                typewriter.textContent = "ها أنا NPC";
+                typewriter.style.animation = "typing 3.5s steps(40, end), blink-caret .75s step-end infinite";
+            }, 500);
+        }
+        
+        // شخصية NPC المتحركة
+        function setupNpcCharacter() {
+            const npcCharacter = document.getElementById('npcCharacter');
+            const npcMessage = document.getElementById('npcMessage');
+            
+            const messages = [
+                "مرحباً! أنا NPC 👋",
+                "أهلاً بك في موقعي!",
+                "كيف حالك اليوم؟",
+                "أتمنى أن تستمتع بزيارتك",
+                "هل تحتاج إلى مساعدة؟"
+            ];
+            
+            let messageIndex = 0;
+            
+            npcCharacter.addEventListener('click', () => {
+                npcMessage.textContent = messages[messageIndex];
+                npcMessage.classList.add('show');
+                
+                messageIndex = (messageIndex + 1) % messages.length;
+                
+                setTimeout(() => {
+                    npcMessage.classList.remove('show');
+                }, 3000);
+            });
+        }
+        
+        // مولد كلمات المرور
+        function setupPasswordGenerator() {
+            const passwordField = document.getElementById('passwordField');
+            const copyBtn = document.getElementById('copyBtn');
+            const generateBtn = document.getElementById('generateBtn');
+            const lengthInput = document.getElementById('passwordLength');
+            const uppercaseCheckbox = document.getElementById('uppercase');
+            const lowercaseCheckbox = document.getElementById('lowercase');
+            const numbersCheckbox = document.getElementById('numbers');
+            const symbolsCheckbox = document.getElementById('symbols');
+            
+            // أحرف لتوليد كلمات المرور
+            const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+            const numberChars = '0123456789';
+            const symbolChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+            
+            // توليد كلمة المرور
+            function generatePassword() {
+                let chars = '';
+                let password = '';
+                
+                if (uppercaseCheckbox.checked) chars += uppercaseChars;
+                if (lowercaseCheckbox.checked) chars += lowercaseChars;
+                if (numbersCheckbox.checked) chars += numberChars;
+                if (symbolsCheckbox.checked) chars += symbolChars;
+                
+                // إذا لم يتم اختيار أي خيار
+                if (chars.length === 0) {
+                    alert('يرجى اختيار خيار واحد على الأقل!');
+                    return '';
+                }
+                
+                const length = parseInt(lengthInput.value);
+                
+                for (let i = 0; i < length; i++) {
+                    const randomIndex = Math.floor(Math.random() * chars.length);
+                    password += chars[randomIndex];
+                }
+                
+                return password;
+            }
+            
+            // نسخ كلمة المرور
+            copyBtn.addEventListener('click', () => {
+                if (passwordField.value) {
+                    passwordField.select();
+                    document.execCommand('copy');
+                    
+                    // تغيير الأيقونة مؤقتًا للإشارة إلى النسخ
+                    const icon = copyBtn.querySelector('i');
+                    icon.classList.remove('fa-copy');
+                    icon.classList.add('fa-check');
+                    
+                    setTimeout(() => {
+                        icon.classList.remove('fa-check');
+                        icon.classList.add('fa-copy');
+                    }, 2000);
+                }
+            });
+            
+            // توليد كلمة مرور جديدة
+            generateBtn.addEventListener('click', () => {
+                const newPassword = generatePassword();
+                if (newPassword) {
+                    passwordField.value = newPassword;
+                }
+            });
+            
+            // توليد كلمة مرور أولية عند التحميل
+            window.addEventListener('load', () => {
+                const initialPassword = generatePassword();
+                passwordField.value = initialPassword;
+            });
+        }
+        
+        // الآلة الحاسبة
+        function appendToDisplay(value) {
+            const display = document.getElementById('calcDisplay');
+            if (display.textContent === '0' && value !== '.') {
+                display.textContent = value;
+            } else {
+                display.textContent += value;
+            }
+        }
+        
+        function clearDisplay() {
+            document.getElementById('calcDisplay').textContent = '0';
+        }
+        
+        function calculate() {
+            const display = document.getElementById('calcDisplay');
+            try {
+                // استبدال الرموز للتعامل مع JavaScript
+                let expression = display.textContent.replace(/×/g, '*').replace(/÷/g, '/');
+                display.textContent = eval(expression);
+            } catch (error) {
+                display.textContent = 'خطأ';
+            }
+        }
+        
+        // مولّد الاقتباسات
+        function setupQuoteGenerator() {
+            const quoteText = document.getElementById('quoteText');
+            const quoteAuthor = document.getElementById('quoteAuthor');
+            const newQuoteBtn = document.getElementById('newQuote');
+            
+            const quotes = [
+                {
+                    text: "أعظم مجد في الحياة ليس في عدم السقوط، ولكن في النهوض كلما سقطنا.",
+                    author: "نيلسون مانديلا"
+                },
+                {
+                    text: "الطريقة الوحيدة للقيام بعمل عظيم هي أن تحب ما تقوم به.",
+                    author: "ستيف جوبز"
+                },
+                {
+                    text: "لا تقلق من الفشل، قلق من الفرص التي تفوتك عندما لا تحاول.",
+                    author: "جاك كانفيلد"
+                },
+                {
+                    text: "المستقبل ينتمي لأولئك الذين يؤمنون بجمال أحلامهم.",
+                    author: "إليانور روزفيلت"
+                },
+                {
+                    text: "أنت لا تحتاج إلى رؤية السلم بكامله، فقط اصعد الدرجة الأولى.",
+                    author: "مارتن لوثر كينغ"
+                },
+                {
+                    text: "النجاح ليس نهائياً، والفشل ليس قاتلاً: الشجاعة هي التي تهم.",
+                    author: "ونستون تشرشل"
+                }
+            ];
+            
+            function getRandomQuote() {
+                const randomIndex = Math.floor(Math.random() * quotes.length);
+                return quotes[randomIndex];
+            }
+            
+            function displayNewQuote() {
+                const quote = getRandomQuote();
+                quoteText.textContent = `"${quote.text}"`;
+                quoteAuthor.textContent = `- ${quote.author}`;
+            }
+            
+            newQuoteBtn.addEventListener('click', displayNewQuote);
+            
+            // عرض اقتباس أولي عند التحميل
+            displayNewQuote();
+        }
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initTypewriter();
+            setupNpcCharacter();
+            setupPasswordGenerator();
+            setupQuoteGenerator();
+            
+            window.addEventListener('scroll', () => {
+                handleHeaderScroll();
+                handleScrollAnimation();
+            });
+            
+            // تشغيل مرة أولى عند التحميل
+            handleHeaderScroll();
+            handleScrollAnimation();
+        });
+    </script>
+</body>
+</html>
